@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'models/carro.dart';
+import 'screens/login_screen.dart';
+import 'screens/register_screen.dart';
 
 void main() {
   runApp(const CatalogoCarrosApp());
@@ -17,7 +19,12 @@ class CatalogoCarrosApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blueGrey),
         useMaterial3: true,
       ),
-      home: const CatalogoHomePage(),
+      initialRoute: '/login',
+      routes: {
+        '/login': (context) => const LoginScreen(),
+        '/register': (context) => const RegisterScreen(),
+        '/catalogo': (context) => const CatalogoHomePage(),
+      },
     );
   }
 }
