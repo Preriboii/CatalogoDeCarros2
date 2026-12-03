@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -12,6 +13,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _ocultarPassword = true;
+  bool _cargando = false;
 
   @override
   void dispose() {
@@ -36,9 +38,46 @@ class _LoginScreenState extends State<LoginScreen> {
     return null;
   }
 
-  void _entrar() {
-    if (_formKey.currentState!.validate()) {
+  String _mensajeLogin(String code) {
+    switch (code) {
+      case 'invalid-credential':
+      case 'user-not-found':
+      case 'wrong-password':
+        return 'Correo o contraseña incorrectos';
+      case 'invalid-email':
+        return 'El formato del correo no es válido';
+      case 'too-many-requests':
+        return 'Demasiados intentos, espera un momento';
+      case 'network-request-failed':
+        return 'Sin conexión a internet';
+      default:
+        return 'No se pudo iniciar sesión ($code)';
+    }
+  }
+
+  Future<void> _entrar() async {
+    if (!_formKey.currentState!.validate() || _cargando) return;
+
+    setState(() => _cargando = true);
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
       Navigator.pushReplacementNamed(context, '/catalogo');
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_mensajeLogin(e.code))),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Error inesperado al iniciar sesión')),
+      );
+    } finally {
+      if (mounted) setState(() => _cargando = false);
     }
   }
 
@@ -84,12 +123,20 @@ class _LoginScreenState extends State<LoginScreen> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _entrar,
-                  child: const Text('Entrar'),
+                  onPressed: _cargando ? null : _entrar,
+                  child: _cargando
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Entrar'),
                 ),
               ),
               TextButton(
-                onPressed: () => Navigator.pushNamed(context, '/register'),
+                onPressed: _cargando
+                    ? null
+                    : () => Navigator.pushNamed(context, '/register'),
                 child: const Text('Crear cuenta'),
               ),
             ],

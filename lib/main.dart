@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
-import 'models/carro.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'firebase_options.dart';
 import 'screens/login_screen.dart';
 import 'screens/register_screen.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const CatalogoCarrosApp());
 }
 
@@ -32,55 +38,51 @@ class CatalogoCarrosApp extends StatelessWidget {
 class CatalogoHomePage extends StatelessWidget {
   const CatalogoHomePage({super.key});
 
-  final List<Carro> _carros = const [
-    Carro(
-      id: '1',
-      marca: 'Honda',
-      modelo: 'Civic EX',
-      anio: 2022,
-      precio: 345000,
-      transmision: 'Manual',
-    ),
-    Carro(
-      id: '2',
-      marca: 'Toyota',
-      modelo: 'Corolla LE',
-      anio: 2023,
-      precio: 389000,
-      transmision: 'CVT',
-    ),
-    Carro(
-      id: '3',
-      marca: 'Mazda',
-      modelo: 'Mazda3 i Sport',
-      anio: 2021,
-      precio: 318000,
-      transmision: 'Automática',
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Catálogo de Carros'),
       ),
-      body: ListView.separated(
-        padding: const EdgeInsets.all(12),
-        itemCount: _carros.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 8),
-        itemBuilder: (context, index) {
-          final carro = _carros[index];
-          return Card(
-            child: ListTile(
-              leading: const Icon(Icons.directions_car),
-              title: Text('${carro.marca} ${carro.modelo} (${carro.anio})'),
-              subtitle: Text('Transmisión: ${carro.transmision}'),
-              trailing: Text(
-                '\$${carro.precio.toStringAsFixed(0)}',
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ),
+      body: StreamBuilder<QuerySnapshot>(
+        stream: FirebaseFirestore.instance.collection('carros').snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Text('Error al cargar: ${snapshot.error}'),
+            );
+          }
+
+          final docs = snapshot.data?.docs ?? [];
+          if (docs.isEmpty) {
+            return const Center(child: Text('No hay carros en Firestore.'));
+          }
+
+          return ListView.separated(
+            padding: const EdgeInsets.all(12),
+            itemCount: docs.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            itemBuilder: (context, index) {
+              final data = docs[index].data() as Map<String, dynamic>;
+              final marca = data['marca'] ?? '';
+              final modelo = data['modelo'] ?? '';
+              final anio = data['anio'] ?? '';
+              final precio = data['precio'] ?? 0;
+
+              return Card(
+                child: ListTile(
+                  leading: const Icon(Icons.directions_car),
+                  title: Text('$marca $modelo ($anio)'),
+                  trailing: Text(
+                    '\$$precio',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              );
+            },
           );
         },
       ),

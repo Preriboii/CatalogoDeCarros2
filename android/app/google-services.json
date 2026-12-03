@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "133140026477",
+    "project_id": "proyectodmf-807f9",
+    "storage_bucket": "proyectodmf-807f9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:133140026477:android:7f1d2a0e2b4f1c9dc31b64",
+        "android_client_info": {
+          "package_name": "com.brayam.catalogocarros"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDG54L2lq3fGiZHI3NC745uk6c0q7EokXo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:133140026477:android:4948f0f55bb36e99c31b64",
+        "android_client_info": {
+          "package_name": "com.example.catalogo_carros"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDG54L2lq3fGiZHI3NC745uk6c0q7EokXo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
